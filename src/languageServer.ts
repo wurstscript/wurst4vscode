@@ -211,7 +211,7 @@ async function waitForInitialBuild(client: LanguageClient): Promise<boolean> {
 type InitialBuild = { supported: boolean; state?: ServerState };
 
 function probeInitialBuild(client: LanguageClient, initialBuild: InitialBuild): void {
-    // Notifications never flush client 10's delayed opens. Preserve a completion that arrived
+    // Build-status notifications never flush delayed document opens. Preserve a completion that arrived
     // during start(), before its promise resolved and this Running transition was handled.
     if (initialBuild.supported) {
         setServerState(initialBuild.state ?? { kind: 'loading' });
@@ -339,7 +339,7 @@ export async function startLanguageClient(context: ExtensionContext): Promise<vo
             // Wurst uses one root; retain the same folder for initialization and build output actions.
             workspaceFolder: workspace.workspaceFolders?.[0],
             documentSelector: ['wurst'],
-            // Client 10 drops hidden open/close pairs and flushes pending opens before
+            // The language client drops hidden open/close pairs and flushes pending opens before
             // edits or requests, preserving the server's document/version ordering.
             textSynchronization: { delayOpenNotifications: true },
             middleware: {
@@ -348,7 +348,7 @@ export async function startLanguageClient(context: ExtensionContext): Promise<vo
                     sentDocuments.add(uri);
                     return next(document).catch((error) => { sentDocuments.delete(uri); throw error; });
                 },
-                // In client 10.1.2 the workspace close listener can discard a delayed
+                // The workspace close listener can discard a delayed
                 // open before the close handler checks for it. Don't send an unpaired close.
                 didClose: (document, next) => sentDocuments.delete(document.uri.toString()) ? next(document) : Promise.resolve(),
             },
@@ -376,7 +376,7 @@ export async function startLanguageClient(context: ExtensionContext): Promise<vo
                         appendDiagnostic('VS Code extension', `Could not snapshot an initial document: ${formatDiagnosticError(error)}`);
                     });
                 }
-                // Running precedes feature initialization in client 10. Decide only now,
+                // Running precedes feature initialization. Decide only now,
                 // after the restarted server's capabilities have arrived.
                 if (!startingClient && clientRef === activeClient) probeInitialBuild(activeClient, initialBuild);
             },

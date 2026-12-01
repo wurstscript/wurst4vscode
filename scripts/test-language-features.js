@@ -405,7 +405,7 @@ async function testLargeScansYield() {
     }
 }
 
-async function testClient10DocumentSynchronization() {
+async function testClientDocumentSynchronization() {
     class Emitter {
         listeners = new Set();
         event = (listener) => { this.listeners.add(listener); return new TestDisposable(() => this.listeners.delete(listener)); };
@@ -417,7 +417,7 @@ async function testClient10DocumentSynchronization() {
     const shown = new Emitter();
     const visible = new Set();
     const sent = [];
-    const protocol = require('vscode-languageserver-protocol');
+    const protocol = require('vscode-languageserver-protocol/node');
     const initiallyOpen = [];
     const load = createTsLoader({ mocks: {
         'node_modules/vscode-languageclient/lib/common/codeConverter.js': {},
@@ -470,7 +470,7 @@ async function testClient10DocumentSynchronization() {
     closes.initialize(capabilities, ['wurst']);
     options.clients[0].started.resolve();
     await startup;
-    assert.equal(sent.length, 0, 'startup readiness must leave real client 10 hidden opens pending');
+    assert.equal(sent.length, 0, 'startup readiness must leave real client hidden opens pending');
     assert.equal(synced.size, 0);
     await closes.callback(restored);
     initiallyOpen.length = 0;
@@ -1246,7 +1246,7 @@ async function main() {
     await testLinkCancellationAndEdits();
     await testLazyAssetActions();
     await testLargeScansYield();
-    await testClient10DocumentSynchronization();
+    await testClientDocumentSynchronization();
     console.log('Language feature regression tests passed.');
 }
 

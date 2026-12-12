@@ -1130,7 +1130,7 @@
         "@types/node": "^22.19.17",
         "@types/vscode": "^1.109.0",
         "@types/webpack-env": "^1.18.8",
-        "@vscode/vsce": "^3.7.1",
+        "@vscode/vsce": "^4.1.1",
         "eslint": "^9.39.5",
         "eslint-plugin-sonarjs": "^4.2.3",
         "globals": "^15.15.0",

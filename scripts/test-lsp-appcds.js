@@ -11,7 +11,7 @@ const { spawn } = require('child_process');
 const { createProtocolConnection, StreamMessageReader, StreamMessageWriter } = require('vscode-languageserver-protocol/node');
 const { createTsLoader } = require('../e2e/harness/tsLoader');
 
-const { appCdsJvmOptions } = createTsLoader()('src/install/fsUtils.ts');
+const { appCdsJvmOptions, prepareAotCache } = createTsLoader()('src/install/fsUtils.ts');
 
 async function session(java, jar, project, options) {
     const child = spawn(java, [...options, '-jar', jar, '-languageServer'], { windowsHide: true, stdio: 'pipe' });
@@ -70,6 +70,26 @@ async function main() {
         fs.mkdirSync(compilerDir);
         const copy = path.join(compilerDir, path.basename(jar));
         fs.copyFileSync(jar, copy);
+
+        const trained = path.join(path.dirname(jar), 'wurstscript.aot');
+        if (fs.existsSync(trained)) {
+            const bundled = appCdsJvmOptions(java, jar);
+            assert.deepStrictEqual(bundled, ['-XX:AOTCache=' + trained, '-Xlog:disable']);
+            const first = await session(java, jar, project, [...bundled, '-XX:AOTMode=on']);
+            assert.deepStrictEqual(first.states, ['loading', 'ready']);
+            assert.strictEqual(first.protocolErrors, 0);
+            assert.strictEqual(first.code, 0);
+            const moved = path.join(compilerDir, 'wurstscript.aot');
+            fs.copyFileSync(trained, moved);
+            fs.copyFileSync(trained + '.json', moved + '.json');
+            fs.utimesSync(copy, new Date(), new Date(1700000000000));
+            prepareAotCache(copy);
+            const relocated = await session(java, copy, project, ['-XX:AOTCache=' + moved, '-XX:AOTMode=on', '-Xlog:disable']);
+            assert.deepStrictEqual(relocated.states, ['loading', 'ready']);
+            assert.strictEqual(relocated.protocolErrors, 0);
+            assert.strictEqual(relocated.code, 0);
+            console.log('trained cache and relocated compiler both ready');
+        }
 
         const options = appCdsJvmOptions(java, copy);
         assert.ok(options.length > 0, 'the options are empty');

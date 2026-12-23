@@ -6,7 +6,7 @@ const os = require('os');
 const path = require('path');
 const { createTsLoader } = require('../e2e/harness/tsLoader');
 
-const { appCdsJvmOptions } = createTsLoader()('src/install/fsUtils.ts');
+const { appCdsJvmOptions, prepareAotCache } = createTsLoader()('src/install/fsUtils.ts');
 
 function install(root, release = 'JAVA_VERSION="25.0.1"\n') {
     const runtime = path.join(root, 'wurst-runtime');
@@ -73,6 +73,32 @@ try {
     fs.unlinkSync(jar);
     assert.deepStrictEqual(appCdsJvmOptions(java, jar), []);
     assert.ok(!fs.readdirSync(compiler).some((entry) => entry.startsWith('.write-probe')));
+    const bundled = install(path.join(tmp, 'AOT install'), 'JAVA_VERSION="27"');
+    const cache = path.join(bundled.compiler, 'wurstscript.aot');
+    const metadata = { jarTimeMs: 1800000000000, jarSize: 10, cacheSize: 5,
+        jarSha256: require('crypto').createHash('sha256').update('compiler 1').digest('hex') };
+    fs.writeFileSync(cache, 'cache');
+    fs.writeFileSync(cache + '.json', JSON.stringify(metadata));
+    prepareAotCache(bundled.jar);
+    assert.equal(fs.statSync(bundled.jar).mtimeMs, metadata.jarTimeMs);
+    assert.deepStrictEqual(appCdsJvmOptions(bundled.java, bundled.jar), ['-XX:AOTCache=' + cache, '-Xlog:disable']);
+    assert.deepStrictEqual(appCdsJvmOptions(bundled.java, bundled.jar, ['-javaagent:debug.jar']), []);
+    archiveOf(appCdsJvmOptions(other.java, bundled.jar));
+    const release = path.join(path.dirname(path.dirname(bundled.java)), 'release');
+    fs.writeFileSync(release, 'JAVA_VERSION="21"');
+    archiveOf(appCdsJvmOptions(bundled.java, bundled.jar));
+    fs.writeFileSync(release, 'JAVA_VERSION="27.0.1"');
+    assert.ok(appCdsJvmOptions(bundled.java, bundled.jar)[0].startsWith('-XX:AOTCache='));
+    fs.utimesSync(bundled.jar, new Date(), new Date(metadata.jarTimeMs + 5000));
+    archiveOf(appCdsJvmOptions(bundled.java, bundled.jar));
+    prepareAotCache(bundled.jar);
+    fs.writeFileSync(cache, 'bad');
+    archiveOf(appCdsJvmOptions(bundled.java, bundled.jar));
+    fs.writeFileSync(cache, 'cache');
+    fs.writeFileSync(bundled.jar, 'compiler 2');
+    prepareAotCache(bundled.jar);
+    assert.notEqual(fs.statSync(bundled.jar).mtimeMs, metadata.jarTimeMs);
+    archiveOf(appCdsJvmOptions(bundled.java, bundled.jar));
     console.log('appcds options ok');
 } finally {
     fs.rmSync(tmp, { recursive: true, force: true });

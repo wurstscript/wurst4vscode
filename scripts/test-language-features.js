@@ -663,6 +663,7 @@ function versionInstallerHarness(version, releases, pinned) {
         'src/install/fsUtils.ts': {
             removeDirSafe: async () => {}, copyDirContents() {}, installLauncherExecutable() {},
             cleanupOldWurstHome() {}, cleanupWurstSetupJar() {}, ensureDirectoryPath() {},
+            prepareAotCache() {},
             upgradeFolder: async (src, dest) => replacements.push({ src, dest }),
             withRetry: async (task) => task(), isRecoverableInstallError: () => false,
         },

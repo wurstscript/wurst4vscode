@@ -13,7 +13,7 @@ import {
     normalizeInstallerPaths, migrateLegacyGrillLayout, installLauncherExecutable,
     isRecoverableInstallError, cleanupOldWurstHome, cleanupWurstSetupJar,
     removeDirSafe, upgradeFolder, ensureDirectoryPath,
-    copyDirContents, withRetry,
+    copyDirContents, withRetry, prepareAotCache,
 } from './fsUtils';
 import { fetchCompilerReleases, fetchLatestCompilerRelease, stableCompilerVersion, compareCompilerVersions, fetchLatestGrillAsset, downloadFileWithProgress, extractZipWithByteProgress } from './downloader';
 import type { CompilerRelease } from './downloader';
@@ -506,6 +506,7 @@ async function installPreparedCompiler(prepared: PreparedCompilerInstall, option
 
                 progress.report({ message: 'Installing compiler...', increment: 35 });
                 await upgradeFolder(srcCompiler, COMPILER_DIR);
+                prepareAotCache(COMPILER_JAR);
                 installLauncherExecutable(srcLauncher);
                 installLauncherExecutable(srcGrill);
                 chmodRuntimeExecutables();

@@ -7,9 +7,54 @@ import {
     WURST_HOME, RUNTIME_DIR, COMPILER_DIR, GRILL_HOME_DIR, LEGACY_GRILL_DIR,
 } from '../paths';
 
+interface AotMetadata {
+    jarTimeMs: number;
+    jarSize: number;
+    jarSha256: string;
+    cacheSize: number;
+}
+
+function packagedCache(jar: string) {
+    const cache = path.join(path.dirname(jar), 'wurstscript.aot');
+    if (!fs.existsSync(cache + '.json') || !fs.existsSync(cache)) return;
+    const metadata: AotMetadata = JSON.parse(fs.readFileSync(cache + '.json', 'utf8'));
+    if (!Number.isSafeInteger(metadata.jarTimeMs) || metadata.jarSize !== fs.statSync(jar).size
+        || metadata.cacheSize !== fs.statSync(cache).size || metadata.cacheSize <= 0) return;
+    return { cache, metadata };
+}
+
+/** Java checks the training jar's modification time. ZIP extraction and installation both change it. */
+export function prepareAotCache(jar: string) {
+    try {
+        const bundle = packagedCache(jar);
+        if (!bundle) return;
+        const hash = crypto.createHash('sha256').update(fs.readFileSync(jar)).digest('hex');
+        if (hash !== bundle.metadata.jarSha256) {
+            console.warn('Skipping the AOT cache because the compiler jar does not match the training jar.');
+            return;
+        }
+        fs.utimesSync(jar, fs.statSync(jar).atime, new Date(bundle.metadata.jarTimeMs));
+    } catch (error) {
+        console.warn('Could not prepare the WurstScript AOT cache:', error);
+    }
+}
+
+function trainedCache(javaExecutable: string, jar: string): string | undefined {
+    const runtime = path.resolve(path.dirname(jar), '..', 'wurst-runtime');
+    if (path.dirname(path.dirname(path.resolve(javaExecutable))) !== runtime) return;
+    try {
+        const bundle = packagedCache(jar);
+        if (!bundle || fs.statSync(jar).mtimeMs !== bundle.metadata.jarTimeMs) return;
+        const release = fs.readFileSync(path.join(runtime, 'release'), 'utf8');
+        if (/^JAVA_VERSION="27[."+-]/m.test(release)) return bundle.cache;
+    } catch (error) {
+        console.warn('Could not read the WurstScript AOT cache metadata:', error);
+    }
+}
+
 /**
- * JVM options which start the language server from an AppCDS archive next to the compiler jar: the JVM writes the
- * archive when the first session ends, and the sessions after it start from it (about 15% sooner).
+ * Prefer the AOT cache trained for the bundled runtime. For older packages and custom JVMs,
+ * let the JVM create an AppCDS archive next to the compiler jar when the first session ends.
  *
  * The archive is named after what it was recorded for (runtime, jar path, size and modification time). The JVM
  * only ignores an archive which does not fit, it does not write a new one, so an update would leave the server
@@ -25,6 +70,8 @@ export function appCdsJvmOptions(javaExecutable: string, compilerJar: string, ja
     if (javaOpts.some((option) => ['-agentlib:', '-agentpath:', '-javaagent:', '-Xrun'].some((prefix) => option.startsWith(prefix)))) return [];
     try {
         const dir = path.dirname(compilerJar);
+        const trained = trainedCache(javaExecutable, compilerJar);
+        if (trained) return ['-XX:AOTCache=' + trained, '-Xlog:disable'];
         // access(W_OK) says yes to any folder on Windows
         const probe = path.join(dir, `.write-probe-${process.pid}`);
         fs.writeFileSync(probe, '');

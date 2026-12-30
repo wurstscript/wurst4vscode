@@ -1,7 +1,7 @@
 /**
  * Map terrain and placement editor webview. Bundled to dist/webview/mapPreviewWebview.js by webpack
  * and loaded by mapPreview.ts, which hands over the scene through `window.__MAP_PREVIEW_INITIAL__`.
- * The WebGL scene lives in mapTerrainScene.ts; this file owns selection, dragging, the placement
+ * The scene worker renders the map. This file owns selection, dragging, the placement
  * picker and the host protocol. Every edit is a host round trip, so undo/redo stay VS Code's:
  *   webview → host  { type: 'requestTypes' } | { type: 'move', index, editorId, x, y } | { type: 'delete', index, editorId }
  *                   | { type: 'place', typeId, owner, x, y } | { type: 'setOwner', index, editorId, owner }

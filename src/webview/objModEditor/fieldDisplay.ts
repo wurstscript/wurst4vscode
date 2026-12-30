@@ -47,7 +47,7 @@ export var PRESET_COLORS = [
 
 export const MAX_CUSTOM_COLORS = 12;
 
-export function normalizeCustomColors(values, max = MAX_CUSTOM_COLORS) {
+function normalizeCustomColors(values, max = MAX_CUSTOM_COLORS) {
   const colors: string[] = [];
   for (const value of Array.isArray(values) ? values : []) {
     const match = /^#?([0-9a-f]{6})$/i.exec(String(value || '').trim());
@@ -79,14 +79,14 @@ export function customSwatchesHtml() {
   ).join('');
 }
 
-export function swatchesHtml() {
+function swatchesHtml() {
   return PRESET_COLORS.map(c =>
     '<button type="button" class="tt-sw" data-color="' + c[0] + '" style="background:#' + c[0] + '" title="' + esc(c[1]) + ' (#' + c[0] + ')"></button>'
   ).join('');
 }
 
 // Compact color bar: one swatch that reflects the current caret/selection color.
-export function colorBarHtml(mi) {
+function colorBarHtml(mi) {
   return '<div class="tt-bar" data-mi="' + mi + '">' +
     '<button type="button" class="tt-color-sq" title="Text color" aria-label="Text color"></button>' +
     '<div class="tt-pop" hidden>' +
@@ -153,7 +153,7 @@ export function tooltipToolbarHtml(mi, v) {
     '</div>';
 }
 
-export function optionsHtml(options, selected) {
+function optionsHtml(options, selected) {
   return (options || []).map(opt =>
     '<option value="' + esc(opt.value) + '"' + (String(opt.value) === String(selected) ? ' selected' : '') + '>' +
       esc(opt.label + (opt.detail ? ' (' + opt.detail + ')' : '')) +
@@ -161,13 +161,13 @@ export function optionsHtml(options, selected) {
   ).join('');
 }
 
-export function datalistOptionsHtml(options) {
+function datalistOptionsHtml(options) {
   return (options || []).map(opt =>
     '<option value="' + esc(opt.value) + '" label="' + esc(opt.label) + '">' + esc(opt.detail || '') + '</option>'
   ).join('');
 }
 
-export function pickerEditorHtml(mod, mi, v) {
+function pickerEditorHtml(mod, mi, v) {
   if (!mod.options || !mod.options.length) return '';
   if (mod.editorKind === 'select') {
     const hasValue = mod.options.some(opt => String(opt.value) === String(v));
@@ -190,7 +190,7 @@ export function pickerEditorHtml(mod, mi, v) {
   '</div>';
 }
 
-export function assetMiniHtml(mod, mi) {
+function assetMiniHtml(mod, mi) {
   if (!mod.assetPath) return '';
   const assetPath = String(mod.assetPath);
   if (mod.assetType === 'icon') {
@@ -215,7 +215,7 @@ export function assetMiniHtml(mod, mi) {
 // object list; data-xref asks the extension to find which sibling war3map.* file actually customizes
 // it (see locateObjectAcrossSiblings in objModPreview.ts) and jump there, or, for a rawcode that's
 // never been customized anywhere, to say so instead of silently doing nothing.
-export function resolvedItemsHtml(mod) {
+function resolvedItemsHtml(mod) {
   const items = mod.resolvedItems || [];
   return '<span class="value-display rawcodes">' + items.map(item =>
     '<span class="resolved-chip linked" tabindex="0" role="button" title="' +
@@ -228,7 +228,7 @@ export function resolvedItemsHtml(mod) {
   ).join('') + '</span>';
 }
 
-export function assetName(value) {
+function assetName(value) {
   const file = String(value || '').split('\\').pop().split('/').pop();
   return file.replace(/\.(blp|dds|tga|png|jpe?g|mdx|mdl|mp3|wav|ogg|flac)$/i, '').replace(/^(btn|disbtn|pasbtn|att|upg)/i, '') || value;
 }
@@ -241,7 +241,7 @@ export function firstAssetPath(value) {
   return first.replace(/\//g, '\\');
 }
 
-export function inferAssetType(mod, value) {
+function inferAssetType(mod, value) {
   if (mod.assetType) return mod.assetType;
   const v = firstAssetPath(value);
   const hay = String((mod.fieldId || '') + ' ' + (mod.label || '') + ' ' + (mod.type || '') + ' ' + (mod.category || '')).toLowerCase();
@@ -263,7 +263,7 @@ export function inferAssetType(mod, value) {
   return '';
 }
 
-export function normalizeAssetPathForType(value, type) {
+function normalizeAssetPathForType(value, type) {
   const first = firstAssetPath(value);
   if (!first) return '';
   if (type === 'model') return /\.(mdx|mdl)$/i.test(first) ? first : first + '.mdl';
@@ -273,7 +273,7 @@ export function normalizeAssetPathForType(value, type) {
   return '';
 }
 
-export function refreshDecoratedValue(mod) {
+function refreshDecoratedValue(mod) {
   const v = mod.editValue == null ? (mod.currentValue == null ? '' : String(mod.currentValue)) : String(mod.editValue);
   const inferredAssetType = inferAssetType(mod, v);
   if (inferredAssetType) {

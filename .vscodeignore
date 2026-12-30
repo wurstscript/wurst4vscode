@@ -22,6 +22,9 @@ __tests__/**
 fixtures/**
 docs/**
 images/marketplace/**
+# File associations use the SVGs. Keep raster alternatives out of the extension.
+images/icons/*.png
+images/wursti_icon.png
 *.test.*
 *.spec.*
 *.vsix

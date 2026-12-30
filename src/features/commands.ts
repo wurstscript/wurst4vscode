@@ -136,7 +136,7 @@ export function registerWurstDiagnosticsCommands(context: vscode.ExtensionContex
 
 function showClientOutput(client: LanguageClient): void {
     try {
-        (client as any).outputChannel?.show();
+        client.outputChannel.show();
     } catch {}
 }
 

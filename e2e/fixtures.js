@@ -76,6 +76,19 @@ async function attachPageToHost(page, server, host) {
     return { pageErrors, consoleErrors, gotoHtml, flush: () => chain };
 }
 
+function editorFixture(createHost) {
+    return async ({ page, server }, use) => {
+        const opened = [];
+        await use(async (options = {}) => {
+            const host = await createHost({ origin: server.origin, ...options });
+            opened.push(host);
+            const wiring = await attachPageToHost(page, server, host);
+            return { host, page, ...wiring };
+        });
+        for (const host of opened) host.dispose();
+    };
+}
+
 const test = base.extend({
     // One server per worker: starting/stopping an http listener per test is pure overhead.
     // eslint-disable-next-line no-empty-pattern -- Playwright requires the fixture argument to be a destructuring pattern, even when nothing is used.
@@ -105,65 +118,12 @@ const test = base.extend({
         for (const host of opened) host.dispose();
     },
 
-    /** Opens the editable .w3i map-info editor. */
-    openW3i: async ({ page, server }, use) => {
-        const opened = [];
-        await use(async (options = {}) => {
-            const host = await createW3iHost({ origin: server.origin, ...options });
-            opened.push(host);
-            const wiring = await attachPageToHost(page, server, host);
-            return { host, page, ...wiring };
-        });
-        for (const host of opened) host.dispose();
-    },
-
-    /** Opens the editable .wpm pathing-map editor. */
-    openWpm: async ({ page, server }, use) => {
-        const opened = [];
-        await use(async (options = {}) => {
-            const host = await createWpmHost({ origin: server.origin, ...options });
-            opened.push(host);
-            const wiring = await attachPageToHost(page, server, host);
-            return { host, page, ...wiring };
-        });
-        for (const host of opened) host.dispose();
-    },
-
-    /** Opens the editable .mmp minimap-icon editor. */
-    openMmp: async ({ page, server }, use) => {
-        const opened = [];
-        await use(async (options = {}) => {
-            const host = await createMmpHost({ origin: server.origin, ...options });
-            opened.push(host);
-            const wiring = await attachPageToHost(page, server, host);
-            return { host, page, ...wiring };
-        });
-        for (const host of opened) host.dispose();
-    },
-
-    /** Opens the editable .w3c camera editor. */
-    openW3c: async ({ page, server }, use) => {
-        const opened = [];
-        await use(async (options = {}) => {
-            const host = await createW3cHost({ origin: server.origin, ...options });
-            opened.push(host);
-            const wiring = await attachPageToHost(page, server, host);
-            return { host, page, ...wiring };
-        });
-        for (const host of opened) host.dispose();
-    },
-
-    /** Opens the editable .w3r region editor. */
-    openW3r: async ({ page, server }, use) => {
-        const opened = [];
-        await use(async (options = {}) => {
-            const host = await createW3rHost({ origin: server.origin, ...options });
-            opened.push(host);
-            const wiring = await attachPageToHost(page, server, host);
-            return { host, page, ...wiring };
-        });
-        for (const host of opened) host.dispose();
-    },
+    openW3i: editorFixture(createW3iHost),
+    openWpm: editorFixture(createWpmHost),
+    openMmp: editorFixture(createMmpHost),
+    openW3c: editorFixture(createW3cHost),
+    openW3r: editorFixture(createW3rHost),
+    openBlpPreview: editorFixture(createBlpPreviewHost),
 
     /** Opens the map terrain and placement editor on a generated map's war3mapUnits.doo. */
     openMapPlacement: async ({ page, server }, use) => {
@@ -174,18 +134,6 @@ const test = base.extend({
                 throw new Error(`Missing ${path.relative(root, bundle)}: run "npm run compile-web" before the e2e suite.`);
             }
             const host = await createMapPlacementHost({ origin: server.origin, ...options });
-            opened.push(host);
-            const wiring = await attachPageToHost(page, server, host);
-            return { host, page, ...wiring };
-        });
-        for (const host of opened) host.dispose();
-    },
-
-    /** Opens the readonly image/model preview on a generated TGA. */
-    openBlpPreview: async ({ page, server }, use) => {
-        const opened = [];
-        await use(async (options = {}) => {
-            const host = await createBlpPreviewHost({ origin: server.origin, ...options });
             opened.push(host);
             const wiring = await attachPageToHost(page, server, host);
             return { host, page, ...wiring };

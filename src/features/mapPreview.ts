@@ -706,8 +706,7 @@ function buildMapEditorHtml(doc: MapPlacementDocument, scene: MapScene, scriptUr
       <label><input type="checkbox" id="t-items" checked><span class="mp-swatch" style="background:#d9a6ff"></span>Items</label>
       <label><input type="checkbox" id="t-sloc" checked><span class="mp-swatch" style="background:#4ec9ff"></span>Start</label>
     </div>
-    <span class="wv-sep"></span>
-    <label class="mp-range">Height x<input type="range" id="mp-exag" min="0.5" max="6" step="0.25" value="1"></label>
+    <label class="mp-range">Height ×<input type="range" id="mp-exag" min="0.5" max="6" step="0.25" value="1"></label>
     <button class="wv-btn" id="mp-reset" type="button">Reset view</button>
     <button class="wv-btn" id="mp-top" type="button">Top view</button>
     <span id="mp-dirty" class="wv-dirty"${doc.isDirty ? '' : ' hidden'}>Modified</span>
@@ -718,7 +717,7 @@ function buildMapEditorHtml(doc: MapPlacementDocument, scene: MapScene, scriptUr
       <div id="mp-selection-ring" hidden></div>
       <div class="mp-mode" id="mp-mode" role="status" hidden></div>
       <div class="mp-tip" id="mp-tip"></div>
-      <div class="mp-err" id="mp-err">WebGL is not available in this webview.</div>
+      <div class="mp-err" id="mp-err">The map editor requires OffscreenCanvas and WebGL2.</div>
     </div>
     <aside class="mp-side" aria-label="Placements">
       ${readOnly ? `<div class="mp-readonly" role="note">${escapeHtml(readOnly)}</div>` : ''}
@@ -753,7 +752,7 @@ function buildMapEditorHtml(doc: MapPlacementDocument, scene: MapScene, scriptUr
       </section>
     </aside>
   </div>
-  <div class="wv-toolbar"><span class="mp-meta">${escapeHtml(meta)}</span><span id="mp-model-status" role="status">Loading scene…</span><span class="mp-hint">drag = orbit | right-drag = pan | scroll = zoom | drag a selected marker to move it | Del = delete | Esc = cancel</span></div>
+  <div class="wv-toolbar"><span class="mp-meta">${escapeHtml(meta)}</span><span id="mp-model-status" role="status">Loading scene…</span><span class="mp-hint">Drag to orbit | Right-drag to pan | Scroll to zoom | Drag selection to move | Del to delete | Esc to cancel</span></div>
 </div>
 <script nonce="${nonce}">window.__MAP_PREVIEW_INITIAL__ = ${initialJson};</script>
 <script nonce="${nonce}" src="${scriptUri}"></script>`,

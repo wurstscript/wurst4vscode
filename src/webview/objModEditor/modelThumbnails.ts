@@ -87,7 +87,7 @@ export function isAssetBrowserOpen() {
   return assetBrowserUi.open;
 }
 
-export function rectsIntersect(a, b) {
+function rectsIntersect(a, b) {
   return a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom;
 }
 
@@ -112,7 +112,7 @@ export function hasVisibleModelThumbElement(key) {
   return false;
 }
 
-export function reobserveModelThumbKey(key) {
+function reobserveModelThumbKey(key) {
   for (const el of modelThumbElementsForKey(key)) {
     if (!loadedModelThumbs.has(key) && !missingModelThumbs.has(key) && modelThumbObserver && el.isConnected) {
       modelThumbObserver.observe(el);
@@ -127,11 +127,11 @@ export function cancelPendingModelThumb(key) {
   reobserveModelThumbKey(key);
 }
 
-export function shouldPruneQueuedModelThumb(key) {
+function shouldPruneQueuedModelThumb(key) {
   return !!key && !loadedModelThumbs.has(key) && !missingModelThumbs.has(key) && !hasVisibleModelThumbElement(key);
 }
 
-export function pruneInvisibleQueuedModelThumbs() {
+function pruneInvisibleQueuedModelThumbs() {
   const keys = new Set();
   for (const req of modelThumbRequestQueue) {
     if (req && shouldPruneQueuedModelThumb(req.key)) keys.add(req.key);
@@ -183,7 +183,7 @@ function requestModelThumb(el) {
   scheduleModelThumbQueues(0);
 }
 
-export function sortModelThumbQueueByDom(queue) {
+function sortModelThumbQueueByDom(queue) {
   const order = new Map();
   Array.prototype.slice.call(document.querySelectorAll('.model-thumb[data-key]')).forEach((el, index) => {
     const key = el.getAttribute('data-key') || '';
@@ -219,7 +219,7 @@ export function completeModelThumbHostRequest(key) {
   scheduleModelThumbQueues(0);
 }
 
-export function cancelQueuedModelThumbRequest(key) {
+function cancelQueuedModelThumbRequest(key) {
   for (let i = modelThumbRequestQueue.length - 1; i >= 0; i--) {
     if (modelThumbRequestQueue[i] && modelThumbRequestQueue[i].key === key) {
       modelThumbRequestQueue.splice(i, 1);
@@ -233,7 +233,7 @@ export function setModelThumbLoaded(el, uri) {
   el.innerHTML = '<img loading="lazy" src="' + esc(uri) + '" alt="' + esc(el.getAttribute('data-model') || '') + '">';
 }
 
-export function setModelThumbQueuedOrCancelled(el) {
+function setModelThumbQueuedOrCancelled(el) {
   el.classList.remove('pending');
 }
 
@@ -504,7 +504,7 @@ function processModelThumbQueue() {
   });
 }
 
-export function applyMdxTexture(msg) {
+function applyMdxTexture(msg) {
   const v = mpvViewer();
   if (!v) return;
   if (msg.ddsBase64) {

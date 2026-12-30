@@ -2,13 +2,13 @@ import { renderWc3Colors } from '../webviewUtils';
 import { customSwatchesHtml, hasColorMarkup, rememberCustomColor } from './fieldDisplay';
 
 // Current selection range for a textarea (kept fresh even after blur, so toolbar/color-picker work).
-export function taRange(ta) {
+function taRange(ta) {
   const ss = ta._ss != null ? ta._ss : (ta.selectionStart || 0);
   const se = ta._se != null ? ta._se : (ta.selectionEnd || 0);
   return ss <= se ? [ss, se] : [se, ss];
 }
 
-export function applyToTextarea(ta, selStart, selEnd) {
+function applyToTextarea(ta, selStart, selEnd) {
   ta.focus();
   ta.setSelectionRange(selStart, selEnd);
   ta._ss = selStart; ta._se = selEnd;
@@ -26,15 +26,7 @@ export function wrapColor(ta, hex) {
   applyToTextarea(ta, a, a + selected.length);
 }
 
-export function insertText(ta, text) {
-  const r = taRange(ta);
-  const val = ta.value;
-  ta.value = val.slice(0, r[0]) + text + val.slice(r[1]);
-  const c = r[0] + text.length;
-  applyToTextarea(ta, c, c);
-}
-
-export function cssColorToHex(color) {
+function cssColorToHex(color) {
   const s = String(color || '').trim();
   const hex = /^#?([0-9a-f]{6})$/i.exec(s);
   if (hex) return hex[1].toLowerCase();
@@ -46,11 +38,11 @@ export function cssColorToHex(color) {
   }).join('');
 }
 
-export function wc3EscapeText(text) {
+function wc3EscapeText(text) {
   return String(text || '').replace(/\u00a0/g, ' ').replace(/\|/g, '||');
 }
 
-export function richNodeToWc3(node: Node): string {
+function richNodeToWc3(node: Node): string {
   if (node.nodeType === Node.TEXT_NODE) return wc3EscapeText(node.nodeValue || '');
   if (node.nodeType !== Node.ELEMENT_NODE) return '';
   const el = node as HTMLElement;
@@ -128,7 +120,7 @@ export function containsNode(parent, node) {
   return false;
 }
 
-export function richSelectionColor(rich) {
+function richSelectionColor(rich) {
   const sel = window.getSelection();
   if (!sel || !sel.rangeCount || !containsNode(rich, sel.anchorNode)) return '';
   let node = sel.anchorNode;

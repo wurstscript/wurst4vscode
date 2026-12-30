@@ -2,10 +2,9 @@
 
 Reference for the experimental map terrain and placement editor
 (`wurst.mapPlacementEditor`, opened by the `wurst.previewMap` command). The host
-is `src/features/mapPreview.ts`; the page is `src/webview/mapPreviewWebview.ts`
-with the WebGL scene in `src/webview/mapTerrainScene.ts`. It is a custom editor
-on an exploded map's `war3mapUnits.doo` and reads the rest of the folder as
-context:
+in `src/features/mapPreview.ts` edits an exploded map's `war3mapUnits.doo`.
+The webview in `src/webview/mapPreviewWebview.ts` uses the other map files
+as read-only context.
 
 | File | Contents | Parser |
 | --- | --- | --- |
@@ -94,7 +93,7 @@ j = (doodad.y - centerOffsetY) / 128
 `war3map.doo` and `war3mapUnits.doo` both start with magic `"W3do"`, version,
 and subversion. The filename selects the doodad or unit layout in `parseDoo`.
 
-Doodads and special doodads only contribute positioned markers. Units with
+Doodads and special doodads are read-only placements. Units with
 `typeId === 'sloc'` are start locations.
 
 ### 2.1 Unit record (`war3mapUnits.doo`, version 8)
@@ -133,7 +132,11 @@ kept on the parsed object, so an untouched file round-trips byte-for-byte.
 
 ## 3. Rendering
 
-The webview is a raw-WebGL scene. The terrain uses duplicated per-cell vertices
+The map requires WebGL2 and OffscreenCanvas. `mapTerrainScene.ts` handles the
+camera and input. `mapSceneWorker.ts` draws terrain and models on one canvas,
+while `mapAssetWorker.ts` parses models and decodes textures.
+
+The terrain uses duplicated per-cell vertices
 so every map tile can carry its own texture and atlas variation. The host loads
 `TerrainArt\Terrain.slk` from CASC, resolves each ground tile rawcode to its
 game texture, decodes BLP/DDS/TGA to PNG, and packs those images into a small
@@ -150,10 +153,22 @@ visible while scanning the scene.
 Water uses the W3E water-level field plus the water flag to draw a shallow
 transparent mesh above affected terrain cells.
 
-Doodads, units, items and starts are positional points sitting on the sampled
-terrain height (bilinear over the tilepoint grid). Hovering a marker shows the
-rawcode/name, owner and map coordinates. Orbit camera: drag. Zoom: wheel. Pan:
-right-drag. The height slider applies vertical exaggeration.
+### Placement models and navigation
+
+Units, items and doodads use MDX/MDL models with placement facing, scale,
+owner colour and map or skin overrides. Markers remain visible for start
+locations and placements whose models are missing, too small or still loading.
+**Models** toggles the geometry. **Animate** pauses or resumes Stand animations.
+
+Placements of the same model share a renderer and animation phase. The scene
+prioritizes visible models, shares textures and defers GPU preparation during
+camera movement. Animation targets 30 fps with a soft 4 ms budget for pose
+updates. A single update or draw can exceed that budget.
+
+Hover over a marker to see its rawcode, name, owner and coordinates. Search by
+name or rawcode, filter by owner or category, and press **F** to focus the
+selection. Drag to orbit, right-drag to pan and scroll to zoom. **Top view** looks
+down at the current target. The height slider adjusts vertical exaggeration.
 
 ## 4. Editing
 
@@ -203,17 +218,6 @@ Start locations stay read-only because their position also lives in
 - Placement is free-form: buildings are not snapped to the pathing grid, and
   unit properties beyond owner and position (facing, hero data, drops,
   inventory) are kept but not editable yet.
-- Markers are points, not real models. A future pass can instance doodad/unit
-  models via the existing inline `mdxViewer` infrastructure.
 - Cliff rendering is structural, not the full Warcraft III cliff-model set. It
   shows cliff levels, blockers, corners, and ramps well enough to navigate the
   map, but it does not instance the game's cliff pieces yet.
-- Requires WebGL; WebGL2 is preferred for large maps.
-
-### Animated placement models
-
-Units, items and doodads render their MDX/MDL models with placement facing, scale, owner colour and map/skin overrides. Missing and subpixel assets retain markers. Models toggles geometry; Animate freezes/resumes Stand animation. Shared placements share one renderer and animation phase.
-
-Terrain/model drawing runs in a scene worker; a separate asset worker parses and decodes models/textures. The visible-first queue shares textures, yields between GPU uploads and defers preparation during camera movement. Animation targets 30 fps with a soft 4 ms pose budget, culling, bounded elapsed time and hidden-page suspension. Individual pose updates/draws cannot be interrupted, so expensive scenes may run slower.
-
-The placed-object browser searches names/rawcodes, filters owners/categories, isolates a selection and focuses it with F. Top view looks down at the current target. Placement creation, movement, deletion, undo/redo and saves retain the custom-editor safety gates.

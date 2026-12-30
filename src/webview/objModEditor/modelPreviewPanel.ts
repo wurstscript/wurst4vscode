@@ -17,7 +17,7 @@ export function mpvStatus(text) {
   el.classList.toggle('hidden', !text);
 }
 
-export function mpvEnsureInit() {
+function mpvEnsureInit() {
   if (mpvInited) return mpvInited;
   const v = mpvViewer();
   if (!v) return false;
@@ -90,7 +90,7 @@ export function mpvSetPlaying(on) {
   }
 }
 
-export function mpvRestart() {
+function mpvRestart() {
   const v = mpvViewer();
   if (!v || !mpvInited) return;
   const anim = document.getElementById('mpv-anim');

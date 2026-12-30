@@ -9,14 +9,14 @@ import { wireColorBar, setCaretEnd, setCaretAtTextOffset, textOffsetAtRange, tex
 import { openAssetBrowser } from './assetBrowser';
 import { showModelPreview } from './modelPreviewPanel';
 
-export function requestDetails(obj) {
+function requestDetails(obj) {
   if (!obj || detailCache.has(obj.key) || pendingDetails.has(obj.key)) return;
   failedDetails.delete(obj.key);
   pendingDetails.add(obj.key);
   vscodeApi.postMessage({ type: 'loadObjectDetails', key: obj.key, identity: obj.identity, generation: detailGeneration });
 }
 
-export function retryDetails(key) {
+function retryDetails(key) {
   const obj = objects.find(candidate => candidate.key === key);
   failedDetails.delete(key);
   if (key === ui.selectedKey) renderDetails();
@@ -712,7 +712,7 @@ export function enterTooltipEdit(collapsed, mi, clickEvent) {
   };
 }
 
-export function exitTooltipEdit(commit) {
+function exitTooltipEdit(commit) {
   if (!activeTooltipEdit) return;
   const { collapsed, body, rawArea, toolbar, mi, cleanup } = activeTooltipEdit;
   // Commit while activeTooltipEdit (and its rawMode flag) is still live; currentValue() inside
@@ -744,7 +744,7 @@ export function markModified(el, mod) {
   }
 }
 
-export function wireEditRaw(el) {
+function wireEditRaw(el) {
   const mi = Number(el.getAttribute('data-mi'));
   const mods = detailCache.get(ui.selectedKey) || [];
   const mod = mods[mi];
@@ -783,7 +783,7 @@ export function wireEditRaw(el) {
 
 // Swap a collapsed cell for its editor on demand. The editor collapses back when focus leaves it.
 // (Tooltip/color fields never reach this; they edit in place via enterTooltipEdit instead.)
-export function expandEditor(c) {
+function expandEditor(c) {
   const mi = Number(c.getAttribute('data-mi'));
   const cell = c.closest('td');
   const mods = detailCache.get(ui.selectedKey) || [];
@@ -906,7 +906,7 @@ function updateCatFilterBadge() {
 // Filter the details table rows by field id / label / value AND by the category checklist, without
 // rebuilding (keeps focus while typing, and keeps the category popover open while its checkboxes change).
 let lastFieldFilterFirst: Element | null = null;
-export function filterFields(q) {
+function filterFields(q) {
   const query = String(q || '').trim().toLowerCase();
   // Split on whitespace and require every token to match somewhere in the row's haystack (category +
   // field id/label/value), order-independent, so "abilities normal" finds the Abilities > Normal row

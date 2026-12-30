@@ -1,9 +1,8 @@
 'use strict';
 
-import { ExtensionContext } from 'vscode';
-
+import type { ExtensionContext } from 'vscode';
 
 export async function activate(_context: ExtensionContext) {
-    console.log('Wurst extension activated!!');
+    // Browser support comes from the language contributions in package.json.
 }
 

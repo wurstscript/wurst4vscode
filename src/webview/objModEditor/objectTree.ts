@@ -40,7 +40,7 @@ export function raceLabel(race) {
   return labels[String(race || 'other').toLowerCase()] || String(race || 'Other');
 }
 
-export function raceRank(race) {
+function raceRank(race) {
   const order = ['human', 'orc', 'nightelf', 'undead', 'neutral', 'naga', 'demon', 'other'];
   const index = order.indexOf(String(race || 'other').toLowerCase());
   return index < 0 ? order.length : index;
@@ -56,7 +56,7 @@ const KNOWN_RACES = ['human', 'orc', 'nightelf', 'undead', 'neutral', 'naga', 'd
 // same for every object in that pass, so the last {query, hits} pair is cached here (transparent to
 // callers) instead of re-looping over KNOWN_RACES and re-running fuzzyMatch up to 8x per object.
 let racesQueryCache: { query: string | null; hits: Set<string> } = { query: null, hits: new Set<string>() };
-export function raceKeysMatchingQuery(query) {
+function raceKeysMatchingQuery(query) {
   const q = String(query || '').trim().toLowerCase();
   if (racesQueryCache.query === q) return racesQueryCache.hits;
   const hits = new Set<string>();
@@ -76,13 +76,13 @@ const KIND_ORDER = ['unit', 'building', 'hero', 'special'];
 // The id shown at the end of a browse row: for a custom object that's its *new* rawcode (the one the
 // map actually uses), not the base it was derived from; the row only has space for one, and the
 // "base -> new" pair stays available in the row's title/aria-label and in the details header.
-export function idLine(obj) {
+function idLine(obj) {
   return esc(obj.newId || obj.baseId);
 }
 
 // Shared by the details header (renderDetails) and its in-place refresh (updateDetailsHeader), which
 // had drifted into rendering the same thing with two different arrows.
-export function rawcodeLine(obj) {
+function rawcodeLine(obj) {
   return obj.newId ? esc(obj.baseId) + ' → ' + esc(obj.newId) : esc(obj.baseId);
 }
 

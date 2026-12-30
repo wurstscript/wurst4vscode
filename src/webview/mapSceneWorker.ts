@@ -337,7 +337,6 @@ function initScene(DATA: any, canvas: OffscreenCanvas) {
   }
 
   var PLAYER = [[1,0.01,0.01],[0,0.26,1],[0.11,0.9,0.73],[0.33,0,0.5],[1,0.99,0],[1,0.54,0.06],[0.13,0.75,0],[0.9,0.36,0.69],[0.58,0.59,0.59],[0.49,0.75,0.95],[0.06,0.38,0.27],[0.31,0.16,0.02]];
-  var dprNow = 1;
   DATA.playerColors = PLAYER;
   function makeGroup(kind, list) {
     var n = list.length;

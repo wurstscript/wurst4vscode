@@ -7,8 +7,8 @@
         "strict": true,
         "noImplicitAny": false,
         "strictNullChecks": false,
-        "noUnusedLocals": false,
-        "noUnusedParameters": false,
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
         "skipLibCheck": true
     },
     "include": ["src/webview/**/*.ts"]

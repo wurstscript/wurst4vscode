@@ -40,20 +40,21 @@ const forbidden = [
 const leaked = files.filter((file) => forbidden.some((pattern) => pattern.test(file)));
 assert.deepStrictEqual(leaked, [], `Test/development files would be packaged:\n${leaked.join('\n')}`);
 
-// Every bundle the host references with asWebviewUri, plus the web entry. A partial webpack run
-// used to ship silently and leave the object editor with a 404'd script. The webview bundles are
-// read from webpack.config.js so a new entry cannot be forgotten here.
-const webviewOutput = path.join(root, 'dist', 'webview');
-const webviewBundles = require('../webpack.config.js')({}, { mode: 'production' })
-    .filter((config) => config.output && path.resolve(config.output.path) === webviewOutput)
-    .flatMap((config) => Object.keys(config.entry).map((name) => `dist/webview/${name}.js`));
-assert.ok(webviewBundles.includes('dist/webview/objModEditorWebview.js'), 'webview bundles should be discovered from webpack.config.js');
+// Failed or incremental builds can leave missing bundles or obsolete workers in dist/.
+const bundles = require('../webpack.config.js')({}, { mode: 'production' }).flatMap((config) =>
+    Object.keys(config.entry).map((name) => {
+        const file = config.output.filename.replace('[name]', name);
+        return path.relative(root, path.join(config.output.path, file)).replace(/\\/g, '/');
+    }),
+);
+const scripts = files.filter((file) => file.endsWith('.js'));
+assert.deepStrictEqual(scripts.sort(), bundles.sort(), 'VSIX scripts must match the current webpack entries');
 const REQUIRED_BUNDLES = [
     'dist/extension.js',
     'dist/web/extension.js',
+    'dist/webview/objModEditorWebview.js',
     'dist/webview/codicon.css',
     'dist/webview/codicon.ttf',
-    ...webviewBundles,
 ];
 // LICENSE.txt covers the extension; THIRD-PARTY-NOTICES.txt carries the MIT notices for the
 // bundled dependencies (war3-model and friends), which those licences require us to ship.

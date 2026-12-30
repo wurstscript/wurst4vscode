@@ -12,14 +12,8 @@
  *   viewer-specific styles.
  */
 
-import BASE_CSS from '../webview/base.css';
+import WEBVIEW_BASE_CSS from '../webview/base.css';
 import DATA_PAGE_CSS from '../webview/dataPage.css';
-
-// ---------------------------------------------------------------------------
-// Base CSS, VS Code token mapping + shared structural components
-// ---------------------------------------------------------------------------
-
-export const WEBVIEW_BASE_CSS = BASE_CSS;
 
 /** Opt-in table/banner/empty-state styles for read-only data pages (see dataPage.css). */
 export { DATA_PAGE_CSS };

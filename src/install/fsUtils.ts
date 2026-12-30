@@ -131,7 +131,7 @@ export function copyDirContents(srcDir: string, destDir: string) {
     }
 }
 
-export async function copyDirContentsWithRetry(srcDir: string, destDir: string) {
+async function copyDirContentsWithRetry(srcDir: string, destDir: string) {
     fs.mkdirSync(destDir, { recursive: true });
     for (const entry of fs.readdirSync(srcDir)) {
         const s = path.join(srcDir, entry);
@@ -161,7 +161,7 @@ export async function removeDirSafe(dir: string) {
     await withRetry(() => fs.rmSync(dir, { recursive: true, force: true }));
 }
 
-export function forceDeletePath(p: string): boolean {
+function forceDeletePath(p: string): boolean {
     try {
         fs.rmSync(p, { recursive: true, force: true });
         return !fs.existsSync(p);
@@ -174,7 +174,7 @@ export function forceDeletePath(p: string): boolean {
     return false;
 }
 
-export function isDirectoryPath(p: string): boolean {
+function isDirectoryPath(p: string): boolean {
     try { return fs.lstatSync(p).isDirectory(); } catch { return false; }
 }
 
@@ -186,7 +186,7 @@ export function ensureDirectoryPath(dir: string) {
     fs.mkdirSync(dir, { recursive: true });
 }
 
-export function ensureDirOrDeleteConflictingPath(p: string) {
+function ensureDirOrDeleteConflictingPath(p: string) {
     if (!fs.existsSync(p)) { fs.mkdirSync(p, { recursive: true }); return; }
     if (isDirectoryPath(p)) return;
     if (!forceDeletePath(p)) throw new Error(`Conflicting non-directory path cannot be removed: ${p}`);

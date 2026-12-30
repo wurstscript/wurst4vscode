@@ -112,7 +112,7 @@ Report extension problems in the [wurst4vscode issue tracker](https://github.com
 
 ## Extension development
 
-Install a current Node.js LTS release and clone this repository alongside the `casc-ts` and `war3-model` repositories. These local dependencies must be available at `../casc-ts` and `../war3-model` before running `npm install`. Open it in VS Code and press `F5` to launch an Extension Development Host.
+Use Node.js 22 or a newer LTS release for development and packaging. Clone this repository alongside the `casc-ts` and `war3-model` repositories. These local dependencies must be available at `../casc-ts` and `../war3-model` before running `npm install`. Open the extension folder in VS Code and press `F5` to launch an Extension Development Host.
 
 `npm run package-web` minifies release bundles and locally obfuscates the bundled `war3-model` and `casc-ts` modules. It emits no source maps; VSIX packaging excludes sources, declarations, maps and build tools. Development builds remain readable. Public APIs and model properties retain their names, and hot-path control flow is preserved. This raises the effort needed to inspect distributed code; it does not make client-side code secret. Use `npm run test:e2e:production` to test the actual protected bundles in Chromium.
 

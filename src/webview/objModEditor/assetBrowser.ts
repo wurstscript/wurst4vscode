@@ -100,7 +100,7 @@ export function forceNarrowLayoutForE2e(on) {
   if (editor) editor.classList.toggle('narrow', !!on);
 }
 
-export function updateAbTabs() {
+function updateAbTabs() {
   const tabs = document.getElementById('ab-tabs');
   if (!tabs) return;
   for (const b of tabs.querySelectorAll<HTMLButtonElement>('.ab-tab')) {
@@ -111,7 +111,7 @@ export function updateAbTabs() {
   }
 }
 
-export function renderAssetGrid() {
+function renderAssetGrid() {
   const grid = document.getElementById('ab-grid');
   if (!grid) return;
   const activeTab = assetBrowserUi.activeTab;
@@ -159,7 +159,7 @@ export function renderAssetGrid() {
   }
 }
 
-export function closeAssetBrowser(restoreFocus = true) {
+function closeAssetBrowser(restoreFocus = true) {
   assetBrowserUi.open = false;
   const ov = document.getElementById('ab-overlay');
   if (ov) ov.hidden = true;
@@ -171,7 +171,7 @@ export function closeAssetBrowser(restoreFocus = true) {
   return returnFocus;
 }
 
-export function pickAsset(value) {
+function pickAsset(value) {
   const mods = detailCache.get(ui.selectedKey) || [];
   const mi = abMi;
   const mod = mods[mi];

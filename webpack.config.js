@@ -9,7 +9,6 @@
 /** @typedef {import('webpack').Configuration} WebpackConfig **/
 
 const path = require('path');
-const webpack = require('webpack');
 
 /** @type WebpackConfig */
 const webExtensionConfig = {
@@ -26,15 +25,9 @@ const webExtensionConfig = {
 	resolve: {
 		mainFields: ['browser', 'module', 'main'], // look for `browser` entry point in imported node modules
 		extensions: ['.ts', '.js'], // support ts-files and js-files
-		fallback: {
-			// Webpack 5 no longer polyfills Node.js core modules automatically.
-			// see https://webpack.js.org/configuration/resolve/#resolvefallback
-			// for the list of Node.js core module polyfills.
-			assert: require.resolve('assert'),
-		},
 	},
-		module: {
-			rules: [
+	module: {
+		rules: [
 			{
 				test: /\.ts$/,
 				exclude: /node_modules/,
@@ -46,13 +39,8 @@ const webExtensionConfig = {
 			},
 		],
 	},
-	plugins: [
-		new webpack.ProvidePlugin({
-			process: 'process/browser', // provide a shim for the global `process` variable
-		}),
-	],
 	externals: {
-		vscode: 'commonjs vscode', // ignored because it doesn't exist
+		vscode: 'commonjs vscode',
 	},
 	performance: {
 		hints: false,
